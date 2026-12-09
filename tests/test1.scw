@@ -4,7 +4,7 @@ INTEGER x = 0;
 	GET y;
 IF (x == 10) {
     PRINT x;
-    x = x + 1;
+    x = x+1;
 } ELSE {
     y = 5.5;
 }

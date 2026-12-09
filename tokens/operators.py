@@ -1,6 +1,6 @@
 import re
 
-operators = [">=","<=","==", "!=", "||", ">", "<",  "/", "-", "+", "*", "=" , "&", "!"]
+operators = [">=","<=","==", "!=", ">", "<",  "/", "-", "+", "*", "="]
 
 def tokenize_operators(input): 
     token_count = 0
