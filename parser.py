@@ -64,6 +64,8 @@ class Parser:
         
         self.parseExpression()
         
+        self.expected("SYMBOL", ";")
+        
     def parseComparison(self):
         left = self.current()
         if self.current()[0] == "IDENTIFIER":
@@ -107,6 +109,7 @@ class Parser:
         self.expected("INTEGER")
         
         self.current()
+        self.expected("SYMBOL", ";")
     
     def parsePrint(self):
         self.current()
@@ -121,6 +124,7 @@ class Parser:
             self.parseExpression()
         
         self.current()
+        self.expected("SYMBOL", ";")
         
     def parseIf(self):
         self.current()
