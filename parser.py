@@ -52,79 +52,79 @@ class Parser:
         
         right = self.current()
         self.expected("INTEGER")
+        
+        return ("expression", left, operator, right)
             
     def parseAssignment(self):
-        left = self.current()
-        self.expected("IDENTIFIER")
+        self.current()
+        name = self.expected("IDENTIFIER")
         
         current = self.current()
         operator = current
         
         self.expected("OPERATOR", "=")
         
-        self.parseExpression()
+        expression = self.parseExpression()
         
         self.expected("SYMBOL", ";")
         
+        return ("assignment", name, expression )
+        
     def parseComparison(self):
-        left = self.current()
-        if self.current()[0] == "IDENTIFIER":
-            self.expected("IDENTIFIER")
-        else:
-            self.expected("INTEGER")
+        left = self.parseExpression()
         
         current = self.current()
         comparison = current
         
         if comparison[1] == ">":
-            self.expected("OPERATOR", ">")
+            operator = self.expected("OPERATOR", ">")
         elif comparison[1] == "<":
-            self.expected("OPERATOR", "<")
+            operator = self.expected("OPERATOR", "<")
         elif comparison[1] == "==":
-            self.expected("OPERATOR", "==")
+            operator = self.expected("OPERATOR", "==")
         elif comparison[1] == "!=":
-            self.expected ("OPERATOR", "!=")
+            operator = self.expected ("OPERATOR", "!=")
         elif comparison[1] == ">=":
-            self.expected("OPERATOR", ">=")
+            operator = self.expected("OPERATOR", ">=")
         else:
-            self.expected("OPERATOR", "<=")
+            operator = self.expected("OPERATOR", "<=")
             
-        right = self.current()
-        if self.current()[0] == "IDENTIFIER":
-            self.expected("IDENTIFIER")
-        else:
-            self.expected("INTEGER")
+        right = self.parseExpression()
+            
+        return ("comparison", left, operator, right)
             
     def parseDeclaration(self):
         self.current()
         self.expected("KEYWORD", "INTEGER")
         
         self.current()
-        self.expected("IDENTIFIER")
+        name = self.expected("IDENTIFIER")
         
         self.current()
         self.expected("OPERATOR", "=")
         
         self.current()
-        self.expected("INTEGER")
+        if (self.current()[0] == "INTEGER"):
+            number = self.expected("INTEGER")
+        else:
+            number = self.parseExpression()
         
         self.current()
         self.expected("SYMBOL", ";")
+        
+        return ("declare", name, number)
     
     def parsePrint(self):
         self.current()
         self.expected("KEYWORD", "PRINT")
         
-        current = self.current()
-        output = current
-        
-        if output[0] == "IDENTIFIER":
-            self.expected("IDENTIFIER")
-        else:
-            self.parseExpression()
+        self.current()
+        expression = self.parseExpression()
         
         self.current()
         self.expected("SYMBOL", ";")
+        
+        return ("print", expression)
         
     def parseIf(self):
         self.current()
@@ -133,24 +133,20 @@ class Parser:
         self.current()
         self.expected("SYMBOL", "(")
         
-        self.parseComparison()
+        condition = self.parseComparison()
         
         self.current()
         self.expected("SYMBOL", ")")
         
-        self.parseBlock()
+        ifBlock = self.parseBlock()
         
         self.current()
+        self.expected("KEYWORD", "ELSE")
+
+        self.current()
+        elseBlock = self.parseStatement()
         
-        if(self.expected()[0] == "KEYWORD", "ELSE"):
-            self.current()
-            self.expected("SYMBOL", "{")
-                    
-            self.parseStatement()
-    
-            self.current()
-            self.expected("SYMBOL", "}")
-            
+        return ("if", condition, ifBlock, elseBlock)
         
         
         
@@ -160,30 +156,46 @@ class Parser:
         
         current = self.current()
         
+        statements = []
+        
         while current[1] != "}":
-            self.parseStatement()
+            statements.append(self.parseStatement())
+            current = self.current()
         
         self.current()
         self.expected("SYMBOL", "}")
+        
+        return statements
 
     def parseStatement(self):
         keyword = self.current()
         
         if keyword[1] == "INTEGER":
-            self.parseDeclaration()
+            return self.parseDeclaration()
         elif keyword[1] == "IF":
-            self.parseIf()
+            return self.parseIf()
         elif keyword[1] == "PRINT":
-            self.parsePrint()
-        elif keyword[1] == "IDENTIFIER":
-            self.parseAssignment()
+            return self.parsePrint()
+        elif keyword[0] == "IDENTIFIER":
+            return self.parseAssignment()
         else:
-            raise ParseError() 
+            found = keyword[1] if keyword[0] != "EOF" else "end of file"
+            raise ParseError(f"Syntax error at line {keyword[2]}, column {keyword[3]}: "
+                             f"expected a statement, found {found!r}")
+            
+        
             
         
         
         
-    # def parseProgram
+    def parseProgram(self):
+        statements = []
+        
+        while self.current()[0] != "EOF":
+            statement = self.parseStatement()
+            statements.append(statement)
+            
+        return ("program", statements)
         
             
             
@@ -192,7 +204,8 @@ class Parser:
 
 def parse(tokenList):
     parser = Parser(tokenList)
-    return parser.parseExpression() # this will get replaced with parseProgram
+    #return parser.parseExpression() # this will get replaced with parseProgram
+    return parser.parseProgram() 
 
 
     
