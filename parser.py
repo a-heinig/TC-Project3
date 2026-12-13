@@ -34,12 +34,6 @@ class Parser:
     # ---------------
     # Based off of  https://ruslanspivak.com/lsbasi-part2/
 
-    def eat (self, tokenType):
-        if current == tokenType:
-            current = self.advance()
-        else:
-            self.error()
-
     def parseExpression(self):
         left = self.current()
         self.expected("INTEGER")
@@ -70,6 +64,119 @@ class Parser:
         
         self.parseExpression()
         
+    def parseComparison(self):
+        left = self.current()
+        if self.current()[0] == "IDENTIFIER":
+            self.expected("IDENTIFIER")
+        else:
+            self.expected("INTEGER")
+        
+        current = self.current()
+        comparison = current
+        
+        if comparison[1] == ">":
+            self.expected("OPERATOR", ">")
+        elif comparison[1] == "<":
+            self.expected("OPERATOR", "<")
+        elif comparison[1] == "==":
+            self.expected("OPERATOR", "==")
+        elif comparison[1] == "!=":
+            self.expected ("OPERATOR", "!=")
+        elif comparison[1] == ">=":
+            self.expected("OPERATOR", ">=")
+        else:
+            self.expected("OPERATOR", "<=")
+            
+        right = self.current()
+        if self.current()[0] == "IDENTIFIER":
+            self.expected("IDENTIFIER")
+        else:
+            self.expected("INTEGER")
+            
+    def parseDeclaration(self):
+        self.current()
+        self.expected("KEYWORD", "INTEGER")
+        
+        self.current()
+        self.expected("IDENTIFIER")
+        
+        self.current()
+        self.expected("OPERATOR", "=")
+        
+        self.current()
+        self.expected("INTEGER")
+        
+        self.current()
+    
+    def parsePrint(self):
+        self.current()
+        self.expected("KEYWORD", "PRINT")
+        
+        current = self.current()
+        output = current
+        
+        if output[0] == "IDENTIFIER":
+            self.expected("IDENTIFIER")
+        else:
+            self.parseExpression()
+        
+        self.current()
+        
+    def parseIf(self):
+        self.current()
+        self.expected("KEYWORD", "IF")
+        
+        self.current()
+        self.expected("SYMBOL", "(")
+        
+        self.parseComparison()
+        
+        self.current()
+        self.expected("SYMBOL", ")")
+        
+        self.parseBlock()
+        
+        self.current()
+        
+        if(self.expected()[0] == "KEYWORD", "ELSE"):
+            self.current()
+            self.expected("SYMBOL", "{")
+                    
+            self.parseStatement()
+    
+            self.current()
+            self.expected("SYMBOL", "}")
+            
+        
+        
+        
+    def parseBlock(self):
+        self.current()
+        self.expected("SYMBOL", "{")
+        
+        current = self.current()
+        
+        while current[1] != "}":
+            self.parseStatement()
+        
+        self.current()
+        self.expected("SYMBOL", "}")
+
+    def parseStatement(self):
+        keyword = self.current()
+        
+        if keyword[1] == "INTEGER":
+            self.parseDeclaration()
+        elif keyword[1] == "IF":
+            self.parseIf()
+        elif keyword[1] == "PRINT":
+            self.parsePrint()
+        elif keyword[1] == "IDENTIFIER":
+            self.parseAssignment()
+        else:
+            raise ParseError() 
+            
+        
         
         
     # def parseProgram
@@ -86,23 +193,76 @@ def parse(tokenList):
 
     
     
-# -------- TEST --------
-    
+# -------- TEST (written by AI) --------
 
-def testParseExpression():
+# (method, source, should it be accepted?)
+# Rule: statements consume their ";" but expressions and comparisons do not.
+TEST_CASES = [
+    ("parseExpression", "3 + 4", True),
+    ("parseExpression", "3 - 4", True),
+    ("parseExpression", "3 * 4", True),
+    ("parseExpression", "3 / 4", True),
+    ("parseExpression", "5", True),
+    ("parseExpression", "1 + 2 + 3", True),
+    ("parseExpression", "3 +", False),
+
+    ("parseComparison", "x > 4", True),
+    ("parseComparison", "x < 4", True),
+    ("parseComparison", "x == 4", True),
+    ("parseComparison", "x != 4", True),
+    ("parseComparison", "x >= 4", True),
+    ("parseComparison", "x <= y", True),
+    ("parseComparison", "x + 4", False),
+
+    ("parseDeclaration", "INTEGER x = 5;", True),
+    ("parseDeclaration", "INTEGER x 5;", False),
+
+    ("parseAssignment", "x = 3 + 4;", True),
+    ("parseAssignment", "x = 5;", True),
+    ("parseAssignment", "x 5;", False),
+
+    ("parsePrint", "PRINT x;", True),
+    ("parsePrint", "PRINT 3 + 4;", True),
+    ("parsePrint", "PRINT x", False),
+
+    ("parseStatement", "INTEGER x = 5;", True),
+    ("parseStatement", "x = 5;", True),
+    ("parseStatement", "PRINT x;", True),
+    ("parseStatement", "IF (x > 0) { }", True),
+    ("parseStatement", "+ 5;", False),
+
+    ("parseBlock", "{ }", True),
+    ("parseBlock", "{ x = 1; y = 2; }", True),
+    ("parseBlock", "{ x = 1;", False),
+
+    ("parseIf", "IF (x > 0) { x = 1; }", True),
+    ("parseIf", "IF (x > 0) { x = 1; } ELSE { x = 2; y = 3; }", True),
+    ("parseIf", "IF x > 0 { }", False),
+]
+
+
+def runTest(method, source, shouldAccept):
     from lexer import tokenize
+    parser = Parser(tokenize(source))
 
-    for operator in ["+", "-", "*", "/"]:
-        source = f"3 {operator} 4"
-        parser = Parser(tokenize(source))
+    try:
+        getattr(parser, method)()
+    except ParseError as error:
+        return not shouldAccept, f"rejected: {error}"
+    except Exception as error:
+        # Any other exception is a bug in the parser, even for bad input
+        return False, f"crashed: {type(error).__name__}: {error}"
 
-        parser.parseExpression()
-
-        # INTEGER, OPERATOR, INTEGER should all be consumed
-        assert parser.position == 3, f"{source!r}: stopped at position {parser.position}, expected 3"
-        assert parser.current()[0] == "EOF", f"{source!r}: left over token {parser.current()}"
-        print(f"PASS: {source}")
+    if parser.current()[0] != "EOF":
+        return False, f"stopped early at {parser.current()[1]!r}"
+    return shouldAccept, "accepted"
 
 
 if __name__ == "__main__":
-    testParseExpression()
+    passed = 0
+    for method, source, shouldAccept in TEST_CASES:
+        ok, detail = runTest(method, source, shouldAccept)
+        passed += ok
+        print(f"{'PASS' if ok else 'FAIL'}  {method:17} {source!r}  ({detail})")
+        print()
+    print(f"\n{passed}/{len(TEST_CASES)} passed")
