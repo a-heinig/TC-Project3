@@ -18,9 +18,16 @@ except LexError as error:
 
 # Pulled from test on interpreter.py
 
-from parser import Parser
-from interpreter import Interpreter
+from parser import Parser, ParseError
+from interpreter import Interpreter, SemanticError
 
-parser = Parser(tokens)
-interpreter = Interpreter(parser)
-interpreter.interpret()
+try:
+    parser = Parser(tokens)
+    interpreter = Interpreter(parser)
+    interpreter.interpret()
+except ParseError as error:
+    print(error)
+    sys.exit(1)
+except SemanticError as error:
+    print(error)
+    sys.exit(1)
