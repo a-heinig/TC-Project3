@@ -34,7 +34,7 @@ def tokenize(scwfile):
                 break
         else :
             column = position - start + 1
-            raise LexError(f"There was a lexical error at line {line}, column {column}: " f"Unexpected Character {scwfile, position!r}")
+            raise LexError(f"There was a lexical error at line {line}, column {column}: " f"Unexpected Character {scwfile[position]!r}")
             
         text = match.group()
         
