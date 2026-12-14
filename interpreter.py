@@ -14,7 +14,7 @@ class NodeVisitor(object):
 class SemanticError(Exception):
     pass
 
-class Interepreter(NodeVisitor): 
+class Interpreter(NodeVisitor): 
     def __init__(self, parser):
         self.parser = parser
         self.variables = {}

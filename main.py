@@ -15,5 +15,12 @@ try:
 except LexError as error:
     print(error)
     sys.exit(1)
-for token in tokens:
-    print(token)
+
+# Pulled from test on interpreter.py
+
+from parser import Parser
+from interpreter import Interpreter
+
+parser = Parser(tokens)
+interpreter = Interpreter(parser)
+interpreter.interpret()
