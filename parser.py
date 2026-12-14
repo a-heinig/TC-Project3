@@ -35,25 +35,41 @@ class Parser:
     # Based off of  https://ruslanspivak.com/lsbasi-part2/
 
     def parseExpression(self):
-        left = self.current()
-        self.expected("INTEGER")
+        left = self.parseItem()
         
         current = self.current()
         
         operator = current
-        if operator[1] == "+":
-            self.expected("OPERATOR","+")
-        elif (operator[1] == "-"):
-            self.expected("OPERATOR","-")
-        elif (operator[1] == "*") :
-            self.expected("OPERATOR","*")
-        else:
-            self.expected("OPERATOR", "/")
         
-        right = self.current()
-        self.expected("INTEGER")
+        while operator[1] in ("+", "-", "*", "/"):
         
-        return ("expression", left, operator, right)
+            if operator[1] == "+":
+                self.expected("OPERATOR","+")
+            elif (operator[1] == "-"):
+                self.expected("OPERATOR","-")
+            elif (operator[1] == "*") :
+                self.expected("OPERATOR","*")
+            else:
+                self.expected("OPERATOR", "/")
+                
+            right = self.parseItem()
+            left = ("expression", left, operator, right)
+            
+            operator = self.current()
+        
+        return left
+    
+    def parseItem(self):
+       current = self.current()
+       
+       if current[0] == "IDENTIFIER":
+        item = self.expected("IDENTIFIER")
+        
+       else:
+           item = self.expected("INTEGER")
+        
+       return item
+            
             
     def parseAssignment(self):
         self.current()
@@ -104,10 +120,7 @@ class Parser:
         self.expected("OPERATOR", "=")
         
         self.current()
-        if (self.current()[0] == "INTEGER"):
-            number = self.expected("INTEGER")
-        else:
-            number = self.parseExpression()
+        number = self.parseExpression()
         
         self.current()
         self.expected("SYMBOL", ";")
@@ -144,7 +157,7 @@ class Parser:
         self.expected("KEYWORD", "ELSE")
 
         self.current()
-        elseBlock = self.parseStatement()
+        elseBlock = self.parseBlock()
         
         return ("if", condition, ifBlock, elseBlock)
         
@@ -245,14 +258,14 @@ TEST_CASES = [
     ("parseStatement", "INTEGER x = 5;", True),
     ("parseStatement", "x = 5;", True),
     ("parseStatement", "PRINT x;", True),
-    ("parseStatement", "IF (x > 0) { }", True),
+    ("parseStatement", "IF (x > 0) { } ELSE { }", True),
     ("parseStatement", "+ 5;", False),
 
     ("parseBlock", "{ }", True),
     ("parseBlock", "{ x = 1; y = 2; }", True),
     ("parseBlock", "{ x = 1;", False),
 
-    ("parseIf", "IF (x > 0) { x = 1; }", True),
+    ("parseIf", "IF (x > 0) { x = 1; }", False),  # ELSE is required
     ("parseIf", "IF (x > 0) { x = 1; } ELSE { x = 2; y = 3; }", True),
     ("parseIf", "IF x > 0 { }", False),
 ]

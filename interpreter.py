@@ -100,7 +100,8 @@ class Interepreter(NodeVisitor):
         
     def visit_IDENTIFIER(self, node):
             if node[1] not in self.variables: 
-                raise SemanticError(f"Semantic Error")
+                raise SemanticError(f"Semantic error at line {node[2]}, column {node[3]}: "
+                                    f"variable {node[1]!r} was never declared")
             
             else:
                 return self.variables[node[1]]
@@ -129,8 +130,8 @@ OUTPUT_CASES = [
     ("INTEGER x = 2 * 3; PRINT x;", ["6"]),
     ("INTEGER x = 5; x = x + 1; PRINT x;", ["6"]),
 
-    ("IF (2 > 1) { PRINT 1; }", ["1"]),
-    ("IF (2 < 1) { PRINT 1; }", []),
+    ("IF (2 > 1) { PRINT 1; } ELSE { }", ["1"]),
+    ("IF (2 < 1) { PRINT 1; } ELSE { }", []),
     ("IF (2 > 1) { PRINT 1; } ELSE { PRINT 0; }", ["1"]),
     ("IF (2 < 1) { PRINT 1; } ELSE { PRINT 0; PRINT 2; }", ["0", "2"]),
 ]
