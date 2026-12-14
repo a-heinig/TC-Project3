@@ -1,0 +1,5 @@
+INTEGER flavor = 30
+
+PRINT flavor;
+
+// Expected: Error on line 1 due to semicolon

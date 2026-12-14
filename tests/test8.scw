@@ -1,0 +1,4 @@
+PRINT 10 - 9 - 2;
+PRINT 7/2;
+
+// Expected Output: -1, then 3

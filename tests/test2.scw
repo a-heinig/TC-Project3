@@ -1,0 +1,10 @@
+INTEGER count = 0;
+INTEGER total = 6;
+
+IF (total == 6){
+    PRINT total;
+} ELSE {
+    PRINT 0;
+}
+
+// Expected Output: 6

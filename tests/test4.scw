@@ -1,0 +1,8 @@
+INTEGER @x = 32;
+INTEGER y = 4;
+
+@x = @x * y ;
+
+PRINT @x;
+
+// Expected: Lexical Error on line 1 due to @ not being in the language.

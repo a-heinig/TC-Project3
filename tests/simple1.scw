@@ -1,2 +1,0 @@
-INTEGER x = 2;
-PRINT x + 3 * 4;

@@ -1,0 +1,7 @@
+INTEGER x = 4;
+INTEGER y = 2;
+
+INTEGER answer = x + 3 * (y + 1);
+PRINT answer;
+
+// Expected Output: 13

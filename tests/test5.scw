@@ -1,0 +1,7 @@
+INTEGER y = 32;
+
+y = (y + 32) * x;
+
+PRINT y;
+
+// Expected: Semantic Error on line 3 due to x not being declared.

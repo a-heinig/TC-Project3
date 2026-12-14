@@ -1,0 +1,14 @@
+INTEGER x = 19;
+INTEGER y = 20;
+
+IF (x > y) {
+    x = x * 2;
+}
+ELSE {
+    y = 5 * 20;
+}
+
+PRINT x;
+PRINT y;
+
+// Expected Output: 19, then 100
