@@ -1,9 +1,17 @@
-# SCW_Lexical_Analyzer
+# Mini-SCW: Project3
 Lexical Analyzer for the the SCW Language
 
-Run instructions: python3 main.py tests/test#.scw
+Run instructions (run from project folder):
+
+Type the follwing into the terminal: python3 main.py tests/test#.scw
 
 the "#" is to be replaced with a number ranging from 1 through 8 to pull that specific file.
+
+The output will also appear in the terminal. 
+
+Reference teh test table in the report to identify purpose of the tests. 
+
+There are no dependencies.
 
 ## AI Usage Disclaimer - Code
 
