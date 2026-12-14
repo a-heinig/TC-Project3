@@ -29,7 +29,7 @@ class Interepreter(NodeVisitor):
         elif operator[1] == "*":
             return self.visit(left) * self.visit(right)
         else:
-            return self.visit(left) // self.visit(right)
+            return int(self.visit(left) / self.visit(right))
     
     def visit_assignment(self, node):
         assignment, name, expression = node
@@ -89,6 +89,10 @@ class Interepreter(NodeVisitor):
     def visit_declare(self, node):
         declare, name, number = node
         var = name[1]
+        
+        if var in self.variables:
+            raise SemanticError(f"Semantic error at line {name[2]}, column {name[3]}: "
+                                f"variable {var!r} is already declared")
         
         self.variables[var] = self.visit(number)
         

@@ -35,40 +35,70 @@ class Parser:
     # Based off of  https://ruslanspivak.com/lsbasi-part2/
 
     def parseExpression(self):
-        left = self.parseItem()
+        left = self.parseFactor()
         
         current = self.current()
         
         operator = current
         
-        while operator[1] in ("+", "-", "*", "/"):
+        while operator[1] in ("+", "-"):
         
             if operator[1] == "+":
                 self.expected("OPERATOR","+")
-            elif (operator[1] == "-"):
-                self.expected("OPERATOR","-")
-            elif (operator[1] == "*") :
-                self.expected("OPERATOR","*")
             else:
-                self.expected("OPERATOR", "/")
+                self.expected("OPERATOR","-")
                 
-            right = self.parseItem()
+            right = self.parseFactor()
             left = ("expression", left, operator, right)
             
             operator = self.current()
         
         return left
     
+    def parseFactor(self):
+            left = self.parseItem()
+            
+            current = self.current()
+            
+            operator = current
+            
+            while operator[1] in ("*", "/"):
+            
+                if (operator[1] == "*") :
+                    self.expected("OPERATOR","*")
+                else:
+                    self.expected("OPERATOR", "/")
+                    
+                right = self.parseItem()
+                left = ("expression", left, operator, right)
+                
+                operator = self.current()
+            
+            return left
+        
+    
     def parseItem(self):
-       current = self.current()
-       
-       if current[0] == "IDENTIFIER":
-        item = self.expected("IDENTIFIER")
+       if self.current()[1] == "(":
+           self.expected("SYMBOL", "(")
+           
+           self.current()
+           inner = self.parseExpression()
+           
+           self.current()
+           self.expected("SYMBOL", ")")
+           
+           return inner
+           
+       else: 
+        current = self.current()
         
-       else:
-           item = self.expected("INTEGER")
-        
-       return item
+        if current[0] == "IDENTIFIER":
+            item = self.expected("IDENTIFIER")
+            
+        else:
+            item = self.expected("INTEGER")
+            
+        return item
             
             
     def parseAssignment(self):
